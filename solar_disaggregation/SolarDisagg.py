@@ -1,8 +1,8 @@
-import csss as CSSS
+import CSSS
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression as LR
-##### Davide Modifications: 
+##### Davide Modifications:
 #    I enriched the calcPerformanceMetrics routine with new performance metrics
 #    I added the possibility to feed which IDS do not have solar and contrain their generation to 0
 #    I added a function Mape_mod
@@ -54,7 +54,7 @@ class SolarDisagg_IndvHome(CSSS.CSSS):
             ## Add constraints that solar generation cannot exceed zero or net load.
             self.addConstraint( self.models[source_name]['source'] <= np.array(self.netloads[source_name]) )
             self.addConstraint( self.models[source_name]['source'] <= 0 )
-        
+
 ##################
         if self.nosolar_ids is not None:
             for source_name in self.nosolar_ids:
@@ -105,7 +105,7 @@ class SolarDisagg_IndvHome(CSSS.CSSS):
         df['mae_max']= np.zeros(df.shape[0]) * np.nan
         df['cv_max'] = np.zeros(df.shape[0]) * np.nan
         df['max_sol_pred'] = np.zeros(df.shape[0]) * np.nan
-        
+
         df['cv_pos']     = np.zeros(df.shape[0]) * np.nan
         df['rmse_pos']   = np.zeros(df.shape[0]) * np.nan
         df['mae_pos']    = np.zeros(df.shape[0]) * np.nan
@@ -128,13 +128,13 @@ class SolarDisagg_IndvHome(CSSS.CSSS):
             df.loc[name,'mae']  = np.mean(np.abs((truth-est)))
             df.loc[name,'MAPE'] = MAPE_mod(est,truth,thrs=0.001)
             df.loc[name,'max_sol_pred'] = np.max(np.abs(est))
-        
+
             if not (df.loc[name,'mean'] == 0):
                 df.loc[name,'cv']   = df.loc[name,'rmse'] / np.mean(truth)
                 df.loc[name,'pmae'] = df.loc[name,'mae']  / np.mean(truth)
                 df.loc[name,'mae_max']  =  df.loc[name,'mae']/ np.max(np.abs(truth))
                 df.loc[name,'cv_max'] = df.loc[name,'rmse'] / np.max(np.abs(truth))
-                
+
                 ## Find metrics for  positive indices only
                 posinds = np.abs(truth) > (0.05 * np.abs(np.mean(truth)))
                 truth = truth[posinds]
@@ -148,8 +148,8 @@ class SolarDisagg_IndvHome(CSSS.CSSS):
                 df.loc[name,'MAPE_pos'] = MAPE_mod(est,truth)
                 df.loc[name,'mae_pos_max']  = df.loc[name,'mae_pos'] / np.max(np.abs(truth))
                 df.loc[name,'cv_pos_max']   = df.loc[name,'rmse_pos'] / np.max(np.abs(truth))
-                
-                
+
+
         self.performanceMetrics = df
 
         return(None)
@@ -472,14 +472,14 @@ class SolarDisagg_IndvHome_Realtime(CSSS.CSSS):
         df['pmae']   = np.zeros(df.shape[0]) * np.nan
         df['mbe']    = np.zeros(df.shape[0]) * np.nan
         df['mean']   = np.zeros(df.shape[0]) * np.nan
-        
+
         df['cv_pos']     = np.zeros(df.shape[0]) * np.nan
         df['rmse_pos']   = np.zeros(df.shape[0]) * np.nan
         df['mae_pos']    = np.zeros(df.shape[0]) * np.nan
         df['pmae_pos']   = np.zeros(df.shape[0]) * np.nan
         df['mbe_pos']    = np.zeros(df.shape[0]) * np.nan
         df['mean_pos']   = np.zeros(df.shape[0]) * np.nan
-        
+
         df               = df.set_index('models')
 
         for name in self.trueValues.keys():
@@ -603,16 +603,13 @@ def convolve_cyc(x, filt, left = True):
 
 def MAPE_mod(predicted,actual,thrs = None):
     # 0<thrs<1 : thrs consider there is no error if the absolute difference predicted Vs actual <= than thrs*abs(max(actual))
-    
+
     if thrs:
         posinds = np.abs(actual-predicted) >= thrs*np.max(np.abs(actual))
-        predicted_m = predicted[posinds] 
+        predicted_m = predicted[posinds]
         actual_m = actual[posinds]
         error = np.sum(np.abs(actual_m-predicted_m)/np.abs(actual_m))/len(actual)
     else:
         error = np.mean(np.abs(actual-predicted)/np.abs(actual))
-    
+
     return error
-
-
-
